@@ -86,7 +86,8 @@ async def signup_finalize(
     q1: str = Form(...),
     a1: str = Form(...),
     q2: str = Form(...),
-    a2: str = Form(...)
+    a2: str = Form(...),
+    mode: str = Form("security")  # Default to "security" if not provided
 ):
     # Clean the IC before saving
     user_id = clean_ic(icNumber)
@@ -101,10 +102,10 @@ async def signup_finalize(
             {"question": q1, "answer": a1},
             {"question": q2, "answer": a2}
         ],
-        "mode": "security"
+        "mode": mode  # Use the selected mode
     })
 
-    print(f"✅ REGISTERED USER: {user_id}")  # Debug Print
+    print(f"✅ REGISTERED USER: {user_id} with mode: {mode}")  # Debug Print
     save_db()
     return {"status": "User Registered", "user": users_db[user_id]}
 

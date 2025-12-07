@@ -6,14 +6,12 @@ import {
     CircularProgress, Stack
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import axios from 'axios';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useLanguage } from '../context/LanguageContext'; // ✅ Import Language Hook
 
 const SignUpSecurity: React.FC = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
-    const [loading, setLoading] = useState(false);
 
     // ✅ Get translations
     const { t } = useLanguage();
@@ -30,41 +28,13 @@ const SignUpSecurity: React.FC = () => {
             return alert("Please answer both security questions.");
         }
 
-        setLoading(true);
-
-        // ❌ delete FormData (Backend only text = JSON)
-        // const finalData = new FormData(); ...
-
-        // ✅ change to JSON Object，
-        // Use same fallback as SignUpVoice to ensure consistency
-        const payload = {
-            ic_number: state?.icNumber || "990101-10-1234", //  Backend ic_number (same fallback as SignUpVoice)
-            question1: q1,
-            answer1: a1,
-            question2: q2,
-            answer2: a2
-        };
-
-        try {
-            console.log("Sending Payload:", payload); // Debug 
-
-            // ✅  URL -> main.py de route
-            // axios send object -> application/json
-            await axios.post("http://localhost:8000/signup-security", payload);
-            
-            alert("Registration Complete!");
-            navigate('/signin');
-
-        } catch (error) {
-            console.error("Server error:", error);
-            
-            // Mock Fallback 
-            // Cheat Code   
-            alert("Registration Successful (Offline Mode)!"); 
-            navigate('/signin');
-        } finally {
-            setLoading(false);
-        }
+        // Navigate to User Mode Page (Passing all data forward)
+        navigate('/user-mode', {
+            state: {
+                ...state, // Pass IC, Name, Address, Voice from previous steps
+                q1, a1, q2, a2 // Pass Security Questions and Answers
+            }
+        });
     };
 
     // ✅ The 'return' is now correctly INSIDE the function
@@ -144,12 +114,10 @@ const SignUpSecurity: React.FC = () => {
                         variant="contained"
                         color="primary"
                         size="large"
-                        startIcon={!loading && <CheckCircleIcon />}
                         fullWidth
                         onClick={handleSubmit}
-                        disabled={loading}
                     >
-                        {loading ? <CircularProgress size={24} color="inherit" /> : t.completeBtn}
+                        {t.next}
                     </Button>
                 </Box>
             </Card>
